@@ -1,0 +1,61 @@
+name: Build and publish Campus Career Hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "campus-career-hub/frontend/**"
+      - ".github/workflows/deploy-campus-career-hub.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: campus-career-hub-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        working-directory: campus-career-hub/frontend
+        run: npm install
+
+      - name: Build the production frontend
+        working-directory: campus-career-hub/frontend
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+        run: npm run build
+
+      # This repository currently publishes GitHub Pages from main /.
+      # Place the Vite production output at that publishing root.
+      - name: Replace the old README-based Pages output
+        working-directory: campus-career-hub/frontend
+        run: |
+          rm -rf ../../assets
+          cp -R dist/. ../../
+          touch ../../.nojekyll
+
+      - name: Commit the built website
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f index.html assets .nojekyll
+          if git diff --cached --quiet; then
+            echo "The published frontend has no changes."
+          else
+            git commit -m "Deploy Campus Career Hub website"
+            git push origin HEAD:main
+          fi

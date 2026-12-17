@@ -57,3 +57,12 @@ cd ../frontend && npm install && npm run build
 ```
 
 The matcher is a transparent keyword/skill overlap helper, not an AI hiring prediction system. Create your own account to begin; no shared demo password or sample personal data is included.
+
+
+## Publish on GitHub Pages
+
+This repository's Pages site currently publishes from the `main` branch root. The workflow `.github/workflows/deploy-campus-career-hub.yml` builds the React frontend and replaces the old README-rendered root page with the production Vite output.
+
+The site URL is https://itsdivyanshux23.github.io/college/.
+
+For live account/data features, deploy the FastAPI backend separately and add a repository Actions variable named `VITE_API_URL` pointing to its public API base (for example, `https://your-api-host.example/api`). Without that API URL, the frontend still renders, but authentication and stored records cannot connect because GitHub Pages only hosts static files.
