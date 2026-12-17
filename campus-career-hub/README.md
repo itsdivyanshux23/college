@@ -52,7 +52,7 @@ Copy `backend/.env.example` to `backend/.env`. Set `SECRET_KEY` to a long random
 
 ## Checks
 ```bash
-cd backend && pytest
+cd backend && python -m pytest
 cd ../frontend && npm install && npm run build
 ```
 
