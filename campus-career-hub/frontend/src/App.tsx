@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   Activity, ArrowDownRight, ArrowUpRight, Award, Bell, BriefcaseBusiness, CalendarDays,
   Check, ChevronDown, CircleHelp, Code2, Download, FileBadge, Filter, GraduationCap,
@@ -113,6 +113,7 @@ function CreateModal({ entity, onClose, onCreate }: { entity: Entity; onClose: (
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
     const values = Object.fromEntries(new FormData(event.currentTarget).entries()) as Record<string, unknown>;
+    for (const key of ["applied_on", "issued_on"]) if (values[key] === "") values[key] = null;
     if (entity === "skills") values.proficiency = Number(values.proficiency || 3);
     if (entity === "projects") values.tech_stack = String(values.tech_stack || "").split(",").map(value => value.trim()).filter(Boolean);
     try { await onCreate(values); onClose(); } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
@@ -305,7 +306,7 @@ export default function App() {
 function Stat({ label, value, icon: Icon, note, tone }: { label: string; value: number | string; icon: typeof Activity; note: string; tone: string }) {
   return <div className="stat-card"><div className="stat-top"><span>{label}</span><div className={`stat-icon ${tone}`}><Icon size={17}/></div></div><div className="stat-value">{value}</div><div className="stat-note"><span><ArrowUpRight size={13}/></span>{note}</div></div>;
 }
-function PanelHead({ title, subtitle, children }: { title: string; subtitle: string; children?: React.ReactNode }) {
+function PanelHead({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {
   return <div className="panel-head"><div><h3>{title}</h3><p>{subtitle}</p></div>{children}</div>;
 }
 function CalendarTile({ date, large = false }: { date: string; large?: boolean }) {
