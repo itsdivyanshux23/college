@@ -1,3 +1,11 @@
+databases:
+  - name: campus-career-hub-db
+    plan: free
+    region: singapore
+    databaseName: campus_career_hub
+    user: campus_career_hub
+    ipAllowList: []
+
 services:
   - type: web
     name: campus-career-hub-api
@@ -8,12 +16,14 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
-    autoDeploy: true
+    autoDeployTrigger: commit
     envVars:
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        value: sqlite:///./career_hub.db
+        fromDatabase:
+          name: campus-career-hub-db
+          property: connectionString
       - key: CORS_ORIGINS
         value: https://itsdivyanshux23.github.io,http://localhost:5173
       - key: ACCESS_TOKEN_EXPIRE_MINUTES
