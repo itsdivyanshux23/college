@@ -8,7 +8,7 @@ A full-stack career workspace for students to organise internship applications, 
 
 ![React](https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-3178C6)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688)
-![SQLite](https://img.shields.io/badge/Database-SQLite-003B57)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1)
 ![CI](https://github.com/itsdivyanshux23/college/actions/workflows/campus-career-hub.yml/badge.svg)
 
 ## What it does
@@ -31,7 +31,7 @@ A full-stack career workspace for students to organise internship applications, 
 | UI and charts | Custom responsive CSS, Lucide, Recharts |
 | PDF export | jsPDF |
 | Backend | Python, FastAPI, Pydantic |
-| Database | SQLAlchemy, SQLite (PostgreSQL can be configured) |
+| Database | SQLAlchemy, PostgreSQL on Render; SQLite for local development |
 | Authentication | JWT, PBKDF2-SHA256 password hashing |
 | CI | GitHub Actions |
 
@@ -75,26 +75,26 @@ npm run dev
 
 Open http://localhost:5173.
 
-The frontend uses `http://localhost:8000/api` by default. Set `VITE_API_URL` when the backend is hosted elsewhere.
+During local development, the frontend uses `http://localhost:8000/api`. In the published site, `VITE_API_URL` must be configured; it never defaults to a visitor's own localhost.
 
 ## Deploy the API and connect the live frontend
 
-The repository includes a Render Blueprint at the root (`render.yaml`). It defines the FastAPI service, health check, generated secret and GitHub Pages CORS origin.
+The repository includes a Render Blueprint at the root (`render.yaml`). It defines a free FastAPI web service, a free Render Postgres database, a generated JWT secret, a health check and the GitHub Pages CORS origin.
 
-1. Connect the **Render** app and create a Blueprint from this repository's `main` branch. Review the service settings before deploying.
-2. After Render finishes, copy the service's public HTTPS URL. Check that `/health` returns JSON with `"status": "ok"`.
-3. In GitHub, open **Settings → Secrets and variables → Actions → Variables**, create `VITE_API_URL`, and set it to the service URL ending in `/api` (for example, `https://your-service.onrender.com/api`).
-4. Make a small change under `campus-career-hub/frontend/` and push it to `main` to trigger the Pages build with that variable.
+1. In Render, create a **Blueprint** from `itsdivyanshux23/college` on the `main` branch and select the repository's root `render.yaml`. Review the services and costs shown before confirming deployment.
+2. Wait for the API service to deploy. Open `https://YOUR-SERVICE.onrender.com/health`; it should return JSON containing `"status": "ok"`.
+3. In GitHub, open **Settings → Secrets and variables → Actions → Variables** and add `VITE_API_URL` with the API base URL ending in `/api`, for example `https://YOUR-SERVICE.onrender.com/api`.
+4. Push a frontend change to `campus-career-hub/frontend/` (or manually run the `Build and publish Campus Career Hub` workflow) so the public website is rebuilt with that variable.
 
-If `VITE_API_URL` is missing, the app now shows a clear backend-configuration message instead of trying to call the visitor's own `localhost`.
+When `VITE_API_URL` is missing, the published app now gives a clear backend-configuration message. During local development, it still uses `http://localhost:8000/api`.
 
-**Free demo limitation:** the Render free web service sleeps after inactivity and its local filesystem is temporary. The included SQLite database is therefore suitable only for a demo; records can be lost after restarts or redeployments. Use a persistent hosted PostgreSQL database before storing important user information.
+**Free-tier warning:** Render's free web services sleep after 15 minutes without traffic and take about a minute to wake. Free Render Postgres databases expire after 30 days. This setup is for a portfolio demo, not long-term storage of important personal data. Upgrade the database or use another persistent database before relying on it for real records.
 
 ## Configuration and deployment
 
-Copy `campus-career-hub/backend/.env.example` to `.env` and set a long random `SECRET_KEY` before deploying the API. Configure `CORS_ORIGINS` for the deployed frontend origin. Use a persistent PostgreSQL database for production.
+For local development, copy `campus-career-hub/backend/.env.example` to `.env`. For a hosted deployment, Render generates `SECRET_KEY`, supplies `DATABASE_URL` from its Postgres resource, and configures `CORS_ORIGINS` through `render.yaml`.
 
-The GitHub Pages frontend is static. **Registration, login, matching and saved records require the FastAPI backend to be deployed separately.** Add a repository Actions variable named `VITE_API_URL` with the public API base URL (ending in `/api`) before rebuilding the frontend.
+GitHub Pages only serves the frontend. **Registration, login, skill matching and saved records need the separately deployed FastAPI service.**
 
 ## Checks
 
