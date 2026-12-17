@@ -1,4 +1,7 @@
-const API_URL = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, "");
+const API_URL = (
+  import.meta.env.VITE_API_URL?.trim() ||
+  (import.meta.env.DEV ? "http://localhost:8000/api" : "")
+).replace(/\/$/, "");
 
 export async function api<T>(path: string, token?: string, options: RequestInit = {}): Promise<T> {
   if (!API_URL) {
