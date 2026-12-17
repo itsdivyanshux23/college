@@ -77,6 +77,19 @@ Open http://localhost:5173.
 
 The frontend uses `http://localhost:8000/api` by default. Set `VITE_API_URL` when the backend is hosted elsewhere.
 
+## Deploy the API and connect the live frontend
+
+The repository includes a Render Blueprint at the root (`render.yaml`). It defines the FastAPI service, health check, generated secret and GitHub Pages CORS origin.
+
+1. Connect the **Render** app and create a Blueprint from this repository's `main` branch. Review the service settings before deploying.
+2. After Render finishes, copy the service's public HTTPS URL. Check that `/health` returns JSON with `"status": "ok"`.
+3. In GitHub, open **Settings → Secrets and variables → Actions → Variables**, create `VITE_API_URL`, and set it to the service URL ending in `/api` (for example, `https://your-service.onrender.com/api`).
+4. Make a small change under `campus-career-hub/frontend/` and push it to `main` to trigger the Pages build with that variable.
+
+If `VITE_API_URL` is missing, the app now shows a clear backend-configuration message instead of trying to call the visitor's own `localhost`.
+
+**Free demo limitation:** the Render free web service sleeps after inactivity and its local filesystem is temporary. The included SQLite database is therefore suitable only for a demo; records can be lost after restarts or redeployments. Use a persistent hosted PostgreSQL database before storing important user information.
+
 ## Configuration and deployment
 
 Copy `campus-career-hub/backend/.env.example` to `.env` and set a long random `SECRET_KEY` before deploying the API. Configure `CORS_ORIGINS` for the deployed frontend origin. Use a persistent PostgreSQL database for production.
