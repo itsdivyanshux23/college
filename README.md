@@ -79,7 +79,7 @@ During local development, the frontend uses `http://localhost:8000/api`. In the 
 
 ## Deploy the API and connect the live frontend
 
-The repository includes a Render Blueprint at the root (`render.yaml`). It defines a free FastAPI web service, a free Render Postgres database, a generated JWT secret, a health check and the GitHub Pages CORS origin.
+The repository includes a Render Blueprint at the root (`render.yaml`). It defines a free FastAPI web service, a free Render Postgres database, a generated JWT secret, a health check and the GitHub Pages CORS origin. The Blueprint sets `APP_ENV=production` and generates `SECRET_KEY`; the API now refuses to start in production if that key is missing.
 
 1. In Render, create a **Blueprint** from `itsdivyanshux23/college` on the `main` branch and select the repository's root `render.yaml`. Review the services and costs shown before confirming deployment.
 2. Wait for the API service to deploy. Open `https://YOUR-SERVICE.onrender.com/health`; it should return JSON containing `"status": "ok"`.
@@ -92,7 +92,7 @@ When `VITE_API_URL` is missing, the published app now gives a clear backend-conf
 
 ## Configuration and deployment
 
-For local development, copy `campus-career-hub/backend/.env.example` to `.env`. For a hosted deployment, Render generates `SECRET_KEY`, supplies `DATABASE_URL` from its Postgres resource, and configures `CORS_ORIGINS` through `render.yaml`.
+For local development, copy `campus-career-hub/backend/.env.example` to `.env`. It sets `APP_ENV=development`; the local development fallback signing key is not suitable for production. Production deployments must set `APP_ENV=production` and provide a strong `SECRET_KEY`. The Render Blueprint does both through a generated secret. Render also supplies `DATABASE_URL` from its Postgres resource and configures `CORS_ORIGINS` through `render.yaml`.
 
 GitHub Pages only serves the frontend. **Registration, login, skill matching and saved records need the separately deployed FastAPI service.**
 
