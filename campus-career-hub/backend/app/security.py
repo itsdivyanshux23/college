@@ -12,7 +12,19 @@ from .database import get_db
 from .models import User
 
 ALGORITHM = "HS256"
-SECRET_KEY = os.getenv("SECRET_KEY", "local-development-key-change-before-deploy")
+
+
+def resolve_secret_key(app_env: str, configured_key: str | None) -> str:
+    """Require an explicit signing key in production; allow a local-only fallback."""
+    if configured_key and configured_key.strip():
+        return configured_key
+    if app_env.strip().lower() == "production":
+        raise RuntimeError("SECRET_KEY must be configured when APP_ENV=production")
+    return "local-development-key-change-before-deploy"
+
+
+APP_ENV = os.getenv("APP_ENV", "development")
+SECRET_KEY = resolve_secret_key(APP_ENV, os.getenv("SECRET_KEY"))
 TOKEN_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "720"))
 bearer = HTTPBearer(auto_error=False)
 
