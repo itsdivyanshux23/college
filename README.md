@@ -37,7 +37,7 @@ A full-stack career workspace for students to organise internship applications, 
 
 ## Run locally
 
-Requirements: Python 3.10+ and Node.js 18+.
+Requirements: Python 3.10+ and Node.js 20.19+ or 22.12+ (required by the Vite 8 frontend).
 
 ### Backend — Windows PowerShell
 
